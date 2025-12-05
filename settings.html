@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تنظیمات</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #111, #222);
+        font-family: sans-serif;
+        color: white;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .box {
+        width: 90%;
+        max-width: 360px;
+        background: rgba(255,255,255,0.07);
+        padding: 25px;
+        border-radius: 18px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        animation: fade .7s ease;
+    }
+
+    @keyframes fade {
+        from { opacity: 0; transform: scale(.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .title {
+        font-size: 22px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        font-size: 17px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .toggle {
+        margin-top: 10px;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        border-radius: 12px;
+        border: none;
+        background: #dc3545;
+        color: white;
+        font-size: 17px;
+    }
+
+    .back {
+        background: #0d6efd !important;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <div class="title">⚙ تنظیمات بازی</div>
+
+    <!-- تغییر نام -->
+    <label>تغییر نام بازیکن:</label>
+    <input id="newName" placeholder="نام جدید..." />
+
+    <button class="back" onclick="saveName()">ذخیره نام جدید</button>
+
+    <!-- صدا -->
+    <div class="toggle" onclick="toggleSound()">
+        🔊 صدا: <span id="soundState">...</span>
+    </div>
+
+    <!-- ریست کامل -->
+    <button onclick="resetGame()">♻ ریست کامل بازی</button>
+
+    <button class="back" onclick="backMenu()">بازگشت به منو</button>
+</div>
+
+<script>
+    // صدا
+    let sound = localStorage.getItem("sound") || "on";
+    document.getElementById("soundState").innerText = sound === "on" ? "روشن" : "خاموش";
+
+    function toggleSound() {
+        sound = (sound === "on") ? "off" : "on";
+        localStorage.setItem("sound", sound);
+        document.getElementById("soundState").innerText = sound === "on" ? "روشن" : "خاموش";
+    }
+
+    // تغییر نام
+    function saveName() {
+        let name = document.getElementById("newName").value.trim();
+        if (name.length < 1) return alert("نام معتبر وارد کن!");
+
+        localStorage.setItem("playerName", name);
+        alert("✔ نام ذخیره شد!");
+    }
+
+    // ریست کامل
+    function resetGame() {
+        if (!confirm("❗ آیا مطمئنی کل بازی ریست شود؟ تمام سکه‌ها، الماس‌ها و تنظیمات حذف می‌شود!"))
+            return;
+
+        localStorage.clear();
+        alert("بازی کامل ریست شد!");
+        location.reload();
+    }
+
+    // برگشت
+    function backMenu() {
+        window.location.href = "menu.html";
+    }
+</script>
+
+</body>
+</html>

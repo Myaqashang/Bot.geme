@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>بازی تک‌نفره — بهینه موبایل</title>
+<style>
+  /* پایه */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;padding:0}
+  body{
+    font-family: sans-serif;
+    background: linear-gradient(135deg,#141414,#0b0b0b);
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    overflow:hidden;
+  }
+
+  header{
+    width:100%;
+    padding:12px 16px;
+    text-align:center;
+    font-weight:600;
+    font-size:18px;
+    background:rgba(255,255,255,0.02);
+    backdrop-filter:blur(6px);
+  }
+
+  /* نوار اطلاعات */
+  .infoRow{
+    width:100%;
+    padding:8px 12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+  }
+  .infoBadge{
+    background:rgba(255,255,255,0.03);
+    padding:8px 10px;
+    border-radius:10px;
+  }
+
+  /* کانتینر گرید: عرض کنترل‌شده و مرکزچین */
+  .boardWrap{
+    width:100%;
+    max-width:420px;        /* محدود کردن حداکثر عرض برای موبایل/فبلت */
+    padding:10px;
+    margin:6px 0 12px 0;
+    display:flex;
+    justify-content:center;
+  }
+
+  /* شبکه کارت‌ها — از calc استفاده می‌کنیم تا دقیق جا بشن */
+  #game{
+    width:100%;
+    display:grid;
+    grid-template-columns: repeat(4, calc((100% - 18px) / 4)); /* 3*gap=18px */
+    gap:6px;
+    justify-items:center;
+  }
+
+  /* کارت */
+  .card{
+    width:100%;
+    /* ارتفاع متناسب: کمی کوتاهتر تا جا بشن */
+    aspect-ratio: 0.78;
+    border-radius:10px;
+    background:#1f1f1f;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px; /* کوچکتر برای موبایل */
+    user-select:none;
+    transition: transform .18s ease, background .18s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+  }
+  .card.revealed{ background:#ffffff; color:#111; transform:scale(1.03) }
+  .card.matched{ background:#27ae60; color:#fff; transform:scale(1.02) }
+
+  /* واکنش‌گرایی: برای صفحه‌های خیلی کوچک */
+  @media (max-width:340px){
+    #game{ grid-template-columns: repeat(4, calc((100% - 18px) / 4)); gap:5px }
+    .card{ font-size:20px; border-radius:8px }
+    .infoRow{ font-size:12px }
+    header{ font-size:16px }
+  }
+</style>
+</head>
+<body>
+
+<header>بیمه‌کس — بازی حافظه (تک‌نفره)</header>
+
+<div class="infoRow">
+  <div class="infoBadge" id="timer">⏱ زمان: 0s</div>
+  <div class="infoBadge" id="moves">🔁 حرکات: 0</div>
+</div>
+
+<div class="boardWrap">
+  <div id="game" aria-live="polite"></div>
+</div>
+
+<script>
+/* ======= داده‌ها و وضعیت ======= */
+const symbols = ["🍉","🔥","⭐","⚡","🎵","🌙","🍀","🎲"];
+let deck = [...symbols, ...symbols]; // 16 کارت
+shuffle(deck);
+
+const game = document.getElementById('game');
+let first=null, second=null;
+let locked=true; // تا نمایش اولیه تمام بشه
+let moves=0, timer=0, matched=0;
+let timerInterval = null;
+
+/* ======= تایمر ======= */
+function startTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timer++;
+    document.getElementById('timer').innerText = `⏱ زمان: ${timer}s`;
+  },1000);
+}
+function stopTimer(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval=null; }
+}
+
+/* ======= ساخت گرید کارت‌ها ======= */
+function buildBoard(){
+  game.innerHTML = '';
+  deck.forEach((sym, idx) => {
+    const c = document.createElement('button');
+    c.className = 'card revealed';
+    c.type = 'button';
+    c.dataset.value = sym;
+    c.dataset.idx = idx;
+    c.setAttribute('aria-label','کارت مخفی');
+    c.innerText = sym;
+    c.addEventListener('click', ()=> onCardClick(c));
+    game.appendChild(c);
+  });
+
+  // یک‌بار نمایش کامل (1.6 ثانیه) بعد مخفی بشن
+  setTimeout(()=>{
+    document.querySelectorAll('.card').forEach(el=>{
+      el.classList.remove('revealed');
+      el.innerText = ''; // مخفی کردن ایموجی
+    });
+    locked = false;
+    startTimer();
+  }, 1600);
+}
+
+/* ======= رفتار کلیک روی کارت ======= */
+function onCardClick(card){
+  if(locked) return;
+  if(card.classList.contains('matched')) return;
+  if(card === first) return;
+
+  revealCard(card);
+
+  if(!first){
+    first = card;
+    return;
+  }
+
+  second = card;
+  locked = true;
+  moves++;
+  document.getElementById('moves').innerText = `🔁 حرکات: ${moves}`;
+
+  if(first.dataset.value === second.dataset.value){
+    // جفت درست
+    first.classList.add('matched');
+    second.classList.add('matched');
+    matched++;
+    // نگه داشتن revealed برای خوانایی
+    setTimeout(()=>{
+      first = null; second = null; locked = false;
+      if(matched === symbols.length){
+        // برد
+        stopTimer();
+        setTimeout(()=> {
+          alert(`🎉 تبریک! بردی\nزمان: ${timer}s\nحرکات: ${moves}`);
+        }, 250);
+      }
+    }, 300);
+  } else {
+    // اشتباه — بعد از 700ms مخفی کن
+    setTimeout(()=>{
+      hideCard(first);
+      hideCard(second);
+      first = null; second = null; locked = false;
+    }, 700);
+  }
+}
+
+function revealCard(card){
+  card.classList.add('revealed');
+  card.innerText = card.dataset.value;
+}
+
+function hideCard(card){
+  card.classList.remove('revealed');
+  card.innerText = '';
+}
+
+/* ======= کمک‌کننده‌ها ======= */
+function shuffle(arr){
+  for(let i = arr.length -1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ======= مقداردهی اولیه ======= */
+buildBoard();
+
+/* ایمنی: اگر صفحه تغییر اندازه داد، اطمینان از همسان بودن شبکه */
+window.addEventListener('resize', ()=>{
+  // در موبایل محتوای گرید با استفاده از calc اندازه می‌گیرد؛ اینجا فقط اطمینان می‌کنیم که بازی overflow نکند
+  const wrap = document.querySelector('.boardWrap');
+  if(window.innerHeight < 500){
+    wrap.style.paddingBottom = '6px';
+  } else {
+    wrap.style.paddingBottom = '12px';
+  }
+});
+</script>
+</body>
+</html>

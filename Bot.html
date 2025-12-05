@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بازی حدس کارت</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #111, #222);
+        font-family: sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+    }
+
+    .box {
+        width: 90%;
+        max-width: 350px;
+        background: rgba(255, 255, 255, 0.08);
+        padding: 25px;
+        border-radius: 18px;
+        backdrop-filter: blur(10px);
+        text-align: center;
+        box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        animation: fadeIn .7s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .title {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 90%;
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        outline: none;
+        font-size: 17px;
+        margin-bottom: 15px;
+        text-align: center;
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+
+    button {
+        width: 95%;
+        padding: 14px;
+        border-radius: 12px;
+        border: none;
+        background: #0d6efd;
+        color: white;
+        font-size: 18px;
+        margin-top: 10px;
+        border: none;
+    }
+</style>
+</head>
+
+<body>
+
+    <div class="box">
+        <div class="title">نام خود را وارد کنید</div>
+
+        <input id="playerName" placeholder="مثلاً : ماهان">
+
+        <button onclick="startGame()">ادامه</button>
+    </div>
+
+
+<script>
+function startGame() {
+    let name = document.getElementById("playerName").value.trim();
+
+    if(name.length < 1) {
+        alert("لطفاً نام وارد کنید");
+        return;
+    }
+
+    localStorage.setItem("playerName", name);
+
+    window.location.href = "menu.html";
+}
+</script>
+
+</body>
+</html>
